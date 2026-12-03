@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.concurrent.CancellationException;
+import java.util.function.Consumer;
 
 /** View and controller; validation and persistence remain in the service and DAO. */
 public final class InventoryFrame extends JFrame {
@@ -92,19 +93,26 @@ public final class InventoryFrame extends JFrame {
     private JPanel historyPanel() {
         JPanel panel = new JPanel(new BorderLayout(8, 8));
         JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Most recent movements first. Select an item in Inventory to filter."));
-        top.add(button("Selected item", () -> refreshHistory(selectedSku())));
+        top.add(new JLabel("Most recent movements first. Select a row in Inventory to enable the item filter."));
+        top.add(selectedItemHistoryButton(itemsTable, this::refreshHistory));
         top.add(button("All movements", () -> refreshHistory(null)));
         panel.add(top, BorderLayout.NORTH);
         panel.add(new JScrollPane(historyTable), BorderLayout.CENTER);
         return panel;
     }
-    private String selectedSku() {
-        int row = itemsTable.getSelectedRow();
-        return row < 0 ? null : itemsModel.getValueAt(itemsTable.convertRowIndexToModel(row), 0).toString();
+    static JButton selectedItemHistoryButton(JTable items, Consumer<String> showHistory) {
+        JButton history = button("Selected item", () -> showHistory.accept(selectedSku(items)));
+        history.setEnabled(items.getSelectedRow() >= 0);
+        items.getSelectionModel().addListSelectionListener(event ->
+            history.setEnabled(items.getSelectedRow() >= 0));
+        return history;
+    }
+    private static String selectedSku(JTable items) {
+        int row = items.getSelectedRow();
+        return row < 0 ? null : items.getModel().getValueAt(items.convertRowIndexToModel(row), 0).toString();
     }
     private String requiredSku() {
-        String sku = selectedSku();
+        String sku = selectedSku(itemsTable);
         if (sku == null) throw new IllegalArgumentException("Select an item in the Inventory table first.");
         return sku;
     }
