@@ -30,7 +30,3 @@ The database is created on first launch in `~/.cjlu-inventory-project2/inventory
 - `InventoryRepository` is the DAO interface; `DerbyInventoryRepository` owns SQL and transactions.
 - `ItemFactory`, `Item`, `StandardItem`, and `PerishableItem` model the two product types.
 - `InventoryServiceTest` covers database reads/writes and business rules using isolated Derby databases.
-
-## Submission notes
-
-The Git history in this folder records the actual AI-assisted work. Complete your own identity, contribution details, any required student-authored reflection, and demonstration video before submission. For pair work, add the genuine GitHub repository link and both students' actual contributions. Package the project folder with its `.git` directory, report, and video in one ZIP named with the Canvas group ID and student ID(s).
